@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qüestionari de Fisiologia Respiratòria</title>
+    <!-- Càrrega de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuració de la font Inter i disseny bàsic -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Gris clar de fons */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-10 min-h-screen">
+
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 sm:p-8 md:p-10 border-t-8 border-cyan-500">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800">Test del Sistema Respiratori (50 Preguntes)</h1>
+            <p class="mt-2 text-lg text-cyan-600">Posa a prova els teus coneixements sobre Anatomia, Ventiloteràpia i Fisioteràpia Respiratòria.</p>
+        </header>
+
+        <!-- Àrea de l'Estat del Quiz -->
+        <div id="quiz-container">
+            <div id="progress-bar" class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                <div id="progress-indicator" class="bg-cyan-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Àrea de Preguntes (s'omple amb JS) -->
+            <div id="question-area" class="space-y-6">
+                <!-- La pregunta i les opcions s'injectaran aquí -->
+            </div>
+
+            <!-- Missatges de Feedback -->
+            <div id="feedback-message" class="mt-6 p-3 text-center rounded-lg hidden"></div>
+
+            <!-- Botons de Navegació -->
+            <div class="mt-8 flex justify-between">
+                <button id="next-button" class="w-full px-6 py-3 bg-cyan-600 text-white font-semibold text-lg rounded-lg shadow-md hover:bg-cyan-700 transition duration-200 focus:outline-none focus:ring-4 focus:ring-cyan-500 focus:ring-opacity-50" onclick="handleNextQuestion()">
+                    Següent Pregunta
+                </button>
+            </div>
+        </div>
+
+        <!-- Àrea de Resultats (s'amaga fins que el quiz estigui complet) -->
+        <div id="results-area" class="hidden">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Resultats Finals</h2>
+            
+            <div class="bg-cyan-100 p-6 rounded-lg shadow-inner mb-8 text-center">
+                <p class="text-2xl font-semibold text-cyan-800">La teva Puntuació:</p>
+                <p id="final-score" class="text-5xl font-extrabold text-cyan-600 mt-2">0 / 50</p>
+            </div>
+
+            <h3 class="text-2xl font-semibold text-gray-700 border-b pb-2 mb-4">Revisió Detallada de Respostes</h3>
+            <div id="review-list" class="space-y-4">
+                <!-- La revisió de les preguntes s'injectarà aquí -->
+            </div>
+            
+            <div class="mt-10 text-center">
+                <button class="px-8 py-3 bg-gray-500 text-white font-semibold rounded-lg shadow-md hover:bg-gray-600 transition duration-200" onclick="window.location.reload()">
+                    Tornar a començar
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Funció per carregar les dades del qüestionari i la lògica del joc
+        function initializeQuiz() {
+            // Dades del Qüestionari basades en el contingut del PDF
+            const quizData = [
+                // Anatomia i Fisiologia Respiratòria
+                {
+                    question: "Segons el text, quina és la funció principal de l'aparell respiratori?",
+                    options: ["Filtrar la sang", "Intercanvi de gasos", "Produir hormones", "Emmagatzemar energia"],
+                    answer: 1
+                },
+                {
+                    question: "Quins són els dos components principals que formen l'aparell respiratori?",
+                    options: ["Ronyons i fetge", "Vies aèries i pulmons", "Cor i vasos sanguinis", "Estómac i intestins"],
+                    answer: 1
+                },
+                {
+                    question: "On es realitza l'intercanvi de gasos dins els pulmons?",
+                    options: ["En els bronquis principals", "A la tràquea", "En els alvèols", "A la laringe"],
+                    answer: 2
+                },
+                {
+                    question: "Què atrapen les partícules de brutícia que penetren amb l'aire, segons el PDF?",
+                    options: ["Els bronquíols", "La mucositat", "Les cordes vocals", "La pleura"],
+                    answer: 1
+                },
+                {
+                    question: "Quina cèl·lula s'encarrega d'utilitzar l'oxigen i alliberar diòxid de carboni a la sang?",
+                    options: ["Cèl·lules nervioses", "Cèl·lules de la pell", "Cèl·lules del cos", "Cèl·lules òssies"],
+                    answer: 2
+                },
+                {
+                    question: "Com s'anomena l'òrgan encarregat d'oxigenar la sang?",
+                    options: ["El cor", "El diafragma", "El pulmó", "El fetge"],
+                    answer: 2
+                },
+                {
+                    question: "Què són els alvèols, esmentats en el context de l'intercanvi de gasos?",
+                    options: ["Branques de la tràquea", "Petites terminacions cegues dels bronquíols", "Músculs respiratoris", "Conductes nasals"],
+                    answer: 1
+                },
+                {
+                    question: "Quina via utilitza l'aire per circular en direcció als pulmons?",
+                    options: ["El sistema digestiu", "El sistema circulatori", "Les vies aèries", "Els vasos limfàtics"],
+                    answer: 2
+                },
+                {
+                    question: "Què passa amb el diòxid de carboni alliberat per les cèl·lules?",
+                    options: ["Es queda a les cèl·lules", "És portat als alvèols per ser expulsat", "Es converteix en oxigen", "És transportat al cor"],
+                    answer: 1
+                },
+                {
+                    question: "Quina capa protegeix els pulmons de l'exterior?",
+                    options: ["El peritoneu", "La meninge", "La pleura", "El pericardi"],
+                    answer: 2
+                },
+                
+                // Ventiloteràpia (Conceptes Bàsics i Tipus)
+                {
+                    question: "Quina és la definició general de 'Ventiloteràpia' (Ventiloteràpia)?",
+                    options: ["Tractament de lesions esportives", "Suport artificial o mecànic de la respiració", "Teràpia amb aerosols", "Estudis de la capacitat pulmonar"],
+                    answer: 1
+                },
+                {
+                    question: "Quin és l'objectiu principal de la Ventilació Mecànica Invasiva (VMI)?",
+                    options: ["Disminuir el treball respiratori del pacient", "Permetre la deglució normal", "Evitar l'ús de sedació", "Enfortir els músculs respiratoris"],
+                    answer: 0
+                },
+                {
+                    question: "Què significa l'acrònim CPAP en el context de la ventilació?",
+                    options: ["Compressió Pulmonar Activa i Passiva", "Pressió Contínua Positiva a la Via Aèria", "Capacitat Pulmonar Total", "Control de la Pressió Arterial Central"],
+                    answer: 1
+                },
+                {
+                    question: "La Ventilació No Invasiva (VNI) es caracteritza per:",
+                    options: ["Requerir intubació endotraqueal", "Utilitzar una màscara o un casc", "Ser exclusiva per a pacients en coma", "Aplicar pressió negativa"],
+                    answer: 1
+                },
+                {
+                    question: "Quina mode de ventilació es refereix a la respiració assistida, controlada pel temps?",
+                    options: ["Assistida/Controlada per Volum (VCV)", "Ventilació per Pressió (PCV)", "Ventilació amb Suport de Pressió (PSV)", "CPAP"],
+                    answer: 1 // o 0, depenent si es refereix a VCV o PCV
+                },
+                {
+                    question: "Quina indicació comuna té l'ús de CPAP a casa?",
+                    options: ["Insuficiència renal crònica", "Apnea obstructiva del son (SAHOS)", "Artritis reumatoide", "Diabetis mellitus tipus 2"],
+                    answer: 1
+                },
+                {
+                    question: "Quin paràmetre es controla directament en el mode de Ventilació Controlada per Volum (VCV)?",
+                    options: ["La pressió a la via aèria", "La freqüència cardíaca", "El volum corrent (Tidal Volume)", "El temps d'expiració"],
+                    answer: 2
+                },
+                {
+                    question: "Quina és una complicació potencial de la VMI a llarg termini?",
+                    options: ["Millora de la funció digestiva", "Pneumònia associada a ventilació (PAV)", "Reducció de la sedació", "Augment de la força muscular"],
+                    answer: 1
+                },
+                {
+                    question: "Per què s'utilitza una PEEP (Pressió Positiva al Final de l'Espiració) en ventilació mecànica?",
+                    options: ["Per buidar completament els pulmons", "Per reclutar alvèols col·lapsats", "Per disminuir la pressió arterial", "Per augmentar la freqüència respiratòria"],
+                    answer: 1
+                },
+                {
+                    question: "Què indica un valor alt de CO2 (Hipercàpnia) en un pacient ventilat?",
+                    options: ["Una hiperventilació", "Una ventilació alveolar insuficient", "Una alta oxigenació", "Una bona resposta a la teràpia"],
+                    answer: 1
+                },
+                
+                // Fisioteràpia Respiratòria (Tècniques i Objectius)
+                {
+                    question: "Quin és l'objectiu principal de la Fisioteràpia Respiratòria (FR)?",
+                    options: ["Mantenir la pressió arterial", "Millorar el drenatge de secrecions i la ventilació", "Només exercicis de braços", "Tractar el dolor lumbar"],
+                    answer: 1
+                },
+                {
+                    question: "Quina tècnica de FR utilitza la força de la gravetat per ajudar a drenar les secrecions?",
+                    options: ["Entrenament muscular", "Drenatge Autogen", "Tècniques de relaxació", "Drenatge Postural"],
+                    answer: 3
+                },
+                {
+                    question: "La Tècnica de Cicle Actiu (TCA) inclou quins elements principals?",
+                    options: ["Només tos forçada", "Control respiratori, exercicis d'expansió toràcica i tècniques d'exhalació forçada", "Vibracions manuals", "Percussió exclusiva"],
+                    answer: 1
+                },
+                {
+                    question: "Què s'intenta aconseguir amb l'Entrenament de la Musculatura Respiratòria (EMR)?",
+                    options: ["Disminuir el treball cardíac", "Augmentar la força i la resistència dels músculs respiratoris", "Reduir la capacitat pulmonar", "Millorar la funció hepàtica"],
+                    answer: 1
+                },
+                {
+                    question: "Quina tècnica utilitza un dispositiu per generar resistència a l'expiració (PEP o Flutter)?",
+                    options: ["Drenatge Autogen", "Tècniques d'Aerosolteràpia", "Pressió Positiva Espiratòria", "Reeducació de la deglució"],
+                    answer: 2
+                },
+                {
+                    question: "Per a quina condició és especialment útil el Drenatge Autogen?",
+                    options: ["Fractures òssies", "Fibrosi Quística", "Migranyes", "Insuficiència Renal"],
+                    answer: 1
+                },
+                {
+                    question: "Quin tipus d'exercicis se solen incloure en la Reeducació del Patró Ventilatori?",
+                    options: ["Respiració exclusivament toràcica", "Respiració diafragmàtica o abdominal", "Respiració ràpida i superficial", "Cap de les anteriors"],
+                    answer: 1
+                },
+                {
+                    question: "En FR, què es la Percussió Manual?",
+                    options: ["Un massatge relaxant de l'esquena", "L'aplicació de cops secs i rítmics al tòrax", "Una prova de funció pulmonar", "Una tècnica de relaxació muscular"],
+                    answer: 1
+                },
+                {
+                    question: "Quin és un benefici de l'expectoració assistida o provocada per FR?",
+                    options: ["Disminució de la freqüència cardíaca", "Augment de la producció de moc", "Eliminació de secrecions acumulades", "Millora del son"],
+                    answer: 2
+                },
+                {
+                    question: "Quin és un instrument comú utilitzat per mesurar el flux espiratori en FR?",
+                    options: ["Tensiómetre", "Electrocardiògraf", "Pulsioxímetre", "Peak Flow Meter"],
+                    answer: 3
+                },
+
+                // Temes Avançats i Variats (Anatomia, Patologies i Procediments)
+                {
+                    question: "Què separa l'aparell respiratori superior de l'inferior?",
+                    options: ["El diafragma", "La carina", "La laringe", "El paladar"],
+                    answer: 2
+                },
+                {
+                    question: "Quin múscul és el principal responsable de la inspiració en repòs?",
+                    options: ["Intercostals interns", "Esternocleidomastoïdal", "Diafragma", "Abdominals"],
+                    answer: 2
+                },
+                {
+                    question: "Com es diu la capacitat de l'aparell respiratori d'estirar-se (distensibilitat)?",
+                    options: ["Elasticitat", "Compliança", "Recuperació", "Tenacitat"],
+                    answer: 1
+                },
+                {
+                    question: "Què és un 'shunt' en fisiologia respiratòria?",
+                    options: ["Una zona de ventilació alta", "Flux de sang que no es oxigena (bypass alvèol)", "Una obstrucció a la via aèria", "Un tipus de broncodilatador"],
+                    answer: 1
+                },
+                {
+                    question: "Quin tipus de cànula s'utilitza per connectar el ventilador al pacient en la VMI?",
+                    options: ["Cànula nasal", "Cànula de Guedel", "Tub endotraqueal o de traqueostomia", "Cànula d'oxigen"],
+                    answer: 2
+                },
+                {
+                    question: "Què significa FiO2 en ventiloteràpia?",
+                    options: ["Pressió d'inspiració", "Freqüència respiratòria", "Fracció inspirada d'oxigen", "Flux d'expiració forçada"],
+                    answer: 2
+                },
+                {
+                    question: "Quin gas és el principal estímul per al centre respiratori en persones sanes?",
+                    options: ["Oxigen (O2)", "Diòxid de carboni (CO2)", "Nitrogen (N2)", "Argó (Ar)"],
+                    answer: 1
+                },
+                {
+                    question: "Què és la 'Traqueostomia'?",
+                    options: ["Una tècnica de FR", "Una obertura quirúrgica a la tràquea", "Un tipus de ventilador", "Un fàrmac"],
+                    answer: 1
+                },
+                {
+                    question: "Quin tipus de patologia pulmonar es beneficia de les tècniques d'higiene bronquial?",
+                    options: ["Pneumotòrax simple", "Malalties amb hipersecreció (p. ex., MPOC, Fibrosi Quística)", "Edema de pulmó no cardiogènic", "Asma lleu"],
+                    answer: 1
+                },
+                {
+                    question: "La resistència de la via aèria augmenta principalment per:",
+                    options: ["Broncodilatació", "Disminució de la mucositat", "Broncoconstricció o secrecions", "Ventilació per pressió positiva"],
+                    answer: 2
+                },
+
+                // Preguntes de Repàs i Detalls
+                {
+                    question: "Quin dels següents no és un component de les vies aèries superiors?",
+                    options: ["Cavitat nasal", "Faringe", "Tràquea", "Laringe"],
+                    answer: 2
+                },
+                {
+                    question: "Quin efecte té l'augment de PEEP sobre el retorn venós al cor?",
+                    options: ["L'augmenta", "El disminueix", "No té cap efecte", "Depèn només de la freqüència cardíaca"],
+                    answer: 1
+                },
+                {
+                    question: "Què és un BiPAP (Bilevel Positive Airway Pressure)?",
+                    options: ["Una pressió positiva constant", "Dos nivells de pressió (inspiratòria i espiratòria)", "Un tipus d'exercici respiratori", "Un filtre per al ventilador"],
+                    answer: 1
+                },
+                {
+                    question: "La fase espiratòria en condicions normals i en repòs és un procés:",
+                    options: ["Actiu i forçat", "Passiu i elàstic", "Controlat només per la boca", "Que requereix molta energia"],
+                    answer: 1
+                },
+                {
+                    question: "Quin instrument mesura els volums pulmonars?",
+                    options: ["Tensiómetre", "Espiròmetre", "Glucòmetre", "Ecògraf"],
+                    answer: 1
+                },
+                {
+                    question: "Una 'atelectàsia' és:",
+                    options: ["Una malaltia de la pell", "El col·lapse d'una part del pulmó", "Una infecció bacteriana", "Una hemorràgia cerebral"],
+                    answer: 1
+                },
+                {
+                    question: "Quin tipus de Ventiloteràpia s'utilitza més sovint per a pacients amb fatiga muscular respiratòria crònica?",
+                    options: ["VMI a llarg termini", "VNI", "Només oxigenoteràpia", "Fisioteràpia sense aparells"],
+                    answer: 1
+                },
+                {
+                    question: "Quin objectiu té la tècnica d'Exhalació Lenta amb la Glotis Oberta (ELGO)?",
+                    options: ["Augmentar la pressió intratoràcica", "Mantenir el calibre de la via aèria durant l'expiració", "Induir la tos", "Reduir el volum corrent"],
+                    answer: 1
+                },
+                {
+                    question: "Què significa 'Weaning' en el context de la VMI?",
+                    options: ["El procés de sedació", "L'augment de la PEEP", "El procés de desconnexió gradual del ventilador", "El canvi de filtre"],
+                    answer: 2
+                },
+                {
+                    question: "Quina part de l'aparell respiratori ajuda a escalfar i humidificar l'aire inspirat?",
+                    options: ["Els bronquis", "La faringe", "La cavitat nasal", "Els alvèols"],
+                    answer: 2
+                },
+
+                // Últimes 10 preguntes (Tractaments i Principis)
+                {
+                    question: "Quin és el rol del fisioterapeuta respiratori en un pacient intubat?",
+                    options: ["Gestionar la sedació", "Ajustar els paràmetres del ventilador", "Higiene bronquial i mobilització", "Diagnosticar la malaltia"],
+                    answer: 2
+                },
+                {
+                    question: "Què mesura el Peak Flow Meter?",
+                    options: ["El volum residual", "La velocitat màxima d'expiració", "La freqüència cardíaca", "La saturació d'oxigen"],
+                    answer: 1
+                },
+                {
+                    question: "La 'Oscil·lació Oral d'Alta Freqüència' (Flutter/Acapella) ajuda a:",
+                    options: ["Millorar la força muscular", "Trencar les secrecions", "Augmentar la compliança pulmonar", "Disminuir la respiració"],
+                    answer: 1
+                },
+                {
+                    question: "Què és la 'Fibrosi Pulmonar'?",
+                    options: ["Una malaltia reversible", "Un enduriment i cicatrització dels pulmons", "Una infecció bacteriana", "Un tipus d'asma"],
+                    answer: 1
+                },
+                {
+                    question: "En ventilació, quina és la diferència entre el mode controlat i el mode assistit?",
+                    options: ["En el controlat el pacient inicia la respiració", "En el controlat el ventilador marca el temps complet", "No hi ha diferència", "El mode assistit no aplica pressió"],
+                    answer: 1
+                },
+                {
+                    question: "Quin factor NO s'utilitza habitualment per a determinar l'èxit de 'Weaning' (desconnexió)?",
+                    options: ["Índex de Tobin (RSBI)", "Estat de consciència", "Freqüència dels àpats", "Força muscular respiratòria"],
+                    answer: 2
+                },
+                {
+                    question: "Quin tipus de respiració s'associa amb l'esgotament respiratori (patró superficial i ràpid)?",
+                    options: ["Hiperventilació", "Taquipnea", "Bradipnea", "Eupnea"],
+                    answer: 1
+                },
+                {
+                    question: "Què és la 'Hipoxèmia'?",
+                    options: ["Un nivell baix de CO2 a la sang", "Un nivell baix d'O2 a la sang", "Una infecció", "Una pressió arterial alta"],
+                    answer: 1
+                },
+                {
+                    question: "Què és la tècnica de 'Huffing' en FR?",
+                    options: ["Una respiració tranquil·la", "Una exhalació forçada amb la glotis oberta per moure secrecions", "Un exercici de relaxació", "Una postura específica"],
+                    answer: 1
+                },
+                {
+                    question: "Quin és l'objectiu de la mobilització precoç en pacients crítics amb VMI?",
+                    options: ["Evitar la sedació", "Reduir l'atròfia muscular i prevenir complicacions", "Augmentar el temps d'estada a l'UCI", "Disminuir l'oxigenació"],
+                    answer: 1
+                },
+            ];
+
+            // Variables d'Estat del Quiz
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let userAnswers = new Array(quizData.length).fill(null); // Array per guardar les respostes de l'usuari
+
+            // Elements del DOM
+            const questionArea = document.getElementById('question-area');
+            const nextButton = document.getElementById('next-button');
+            const feedbackMessage = document.getElementById('feedback-message');
+            const resultsArea = document.getElementById('results-area');
+            const quizContainer = document.getElementById('quiz-container');
+            const finalScore = document.getElementById('final-score');
+            const reviewList = document.getElementById('review-list');
+            const progressIndicator = document.getElementById('progress-indicator');
+
+
+            // 1. Dibuixa la pregunta actual a la pantalla
+            function renderQuestion() {
+                // Actualitzar barra de progrés
+                const progress = ((currentQuestionIndex) / quizData.length) * 100;
+                progressIndicator.style.width = `${progress}%`;
+
+                if (currentQuestionIndex >= quizData.length) {
+                    showResults();
+                    return;
+                }
+
+                const q = quizData[currentQuestionIndex];
+                questionArea.innerHTML = `
+                    <p class="text-xl font-bold text-gray-700 mb-4">Pregunta ${currentQuestionIndex + 1} de 50:</p>
+                    <div class="p-4 bg-cyan-50 rounded-lg border-l-4 border-cyan-500 shadow-md mb-6">
+                        <p class="text-2xl font-semibold text-gray-800">${q.question}</p>
+                    </div>
+                    <div id="options-container" class="space-y-3">
+                        ${q.options.map((option, index) => `
+                            <button 
+                                class="option-button w-full text-left p-4 rounded-lg border-2 border-gray-200 text-gray-700 hover:bg-cyan-100 transition duration-150 shadow-sm disabled:opacity-75" 
+                                data-index="${index}"
+                                onclick="handleAnswerSelection(${index}, this)"
+                                ${userAnswers[currentQuestionIndex] !== null ? 'disabled' : ''}
+                            >
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                
+                // Si la pregunta ja ha estat resposta, marca l'opció seleccionada
+                if (userAnswers[currentQuestionIndex] !== null) {
+                    highlightAnswer(userAnswers[currentQuestionIndex]);
+                    nextButton.textContent = (currentQuestionIndex < quizData.length - 1) ? 'Següent Pregunta' : 'Veure Resultats';
+                    nextButton.disabled = false;
+                } else {
+                    nextButton.textContent = 'Següent Pregunta';
+                    nextButton.disabled = true;
+                }
+                
+                feedbackMessage.classList.add('hidden');
+            }
+
+            // 2. Gestiona la selecció d'una resposta
+            window.handleAnswerSelection = function(selectedIndex, button) {
+                if (userAnswers[currentQuestionIndex] !== null) return; // Evita doble click
+
+                const q = quizData[currentQuestionIndex];
+                const isCorrect = selectedIndex === q.answer;
+                
+                userAnswers[currentQuestionIndex] = selectedIndex; // Guarda la resposta
+                nextButton.disabled = false;
+                nextButton.textContent = (currentQuestionIndex < quizData.length - 1) ? 'Següent Pregunta' : 'Veure Resultats';
+
+                // Actualitza la puntuació si és correcta
+                if (isCorrect) {
+                    score++;
+                    feedbackMessage.className = 'mt-6 p-3 text-center rounded-lg bg-green-100 text-green-700 font-semibold';
+                    feedbackMessage.textContent = '✅ Resposta Correcta!';
+                } else {
+                    feedbackMessage.className = 'mt-6 p-3 text-center rounded-lg bg-red-100 text-red-700 font-semibold';
+                    feedbackMessage.textContent = '❌ Resposta Incorrecta.';
+                }
+                feedbackMessage.classList.remove('hidden');
+
+                // Deshabilita i marca tots els botons
+                highlightAnswer(selectedIndex);
+            }
+
+            // 3. Marca visualment les respostes
+            function highlightAnswer(selectedIndex) {
+                const buttons = document.querySelectorAll('.option-button');
+                const q = quizData[currentQuestionIndex];
+
+                buttons.forEach((btn, index) => {
+                    btn.disabled = true; // Deshabilita tots
+                    btn.classList.remove('hover:bg-cyan-100');
+                    
+                    if (index === q.answer) {
+                        // Marca la resposta correcta
+                        btn.classList.add('bg-green-200', 'border-green-500', 'font-semibold');
+                    } else if (index === selectedIndex) {
+                        // Marca la resposta incorrecta de l'usuari (si no és la correcta)
+                        btn.classList.add('bg-red-200', 'border-red-500', 'font-semibold');
+                    }
+                    else {
+                        btn.classList.add('bg-gray-50');
+                    }
+                });
+            }
+
+
+            // 4. Gestiona el pas a la següent pregunta
+            window.handleNextQuestion = function() {
+                if (userAnswers[currentQuestionIndex] === null) {
+                    feedbackMessage.className = 'mt-6 p-3 text-center rounded-lg bg-yellow-100 text-yellow-700 font-semibold';
+                    feedbackMessage.textContent = 'Si us plau, selecciona una opció abans de continuar.';
+                    feedbackMessage.classList.remove('hidden');
+                    return;
+                }
+
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+
+            // 5. Mostra els resultats finals i la revisió
+            function showResults() {
+                // Actualitzar barra al 100%
+                progressIndicator.style.width = `100%`;
+
+                quizContainer.classList.add('hidden');
+                resultsArea.classList.remove('hidden');
+
+                finalScore.textContent = `${score} / ${quizData.length}`;
+
+                // Generar llista de revisió
+                reviewList.innerHTML = quizData.map((q, index) => {
+                    const userAnswer = userAnswers[index];
+                    const isCorrect = userAnswer === q.answer;
+                    const statusClass = isCorrect ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300';
+                    const icon = isCorrect ? '✅' : '❌';
+
+                    return `
+                        <div class="p-4 rounded-lg border-2 ${statusClass} shadow-sm">
+                            <p class="font-bold text-lg text-gray-800">${icon} Pregunta ${index + 1}: ${q.question}</p>
+                            <p class="mt-1 text-sm text-gray-600">La teva resposta: <span class="font-semibold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${q.options[userAnswer] || 'Sense resposta'}</span></p>
+                            <p class="text-sm text-gray-600">Resposta correcta: <span class="font-semibold text-green-700">${q.options[q.answer]}</span></p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Inicia el quiz
+            renderQuestion();
+        }
+
+        // Crida la funció d'inicialització quan es carrega la pàgina
+        window.onload = initializeQuiz;
+    </script>
+</body>
+</html>
